@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXEL PLAY ARCADE</title>
+
+  <!-- Google Fonts: Press Start 2P (Arcade Headers/Scores) & Fredoka (Playful Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================
+       PIXEL PLAY ARCADE — 80s/90s COIN-OP DESIGN SYSTEM
+       ========================================================= */
+    :root {
+      --bg-indigo: #161032;
+      --bg-deep: #0e0a24;
+      --border-dark: #090517;
+      --arcade-yellow: #FFD60A;
+      --arcade-pink: #FF2A85;
+      --arcade-cyan: #00E5FF;
+      --arcade-lime: #39FF14;
+      --arcade-purple: #9B5DE5;
+      --arcade-orange: #FF7B00;
+      --surface-card: #22194d;
+      --surface-light: #2d2266;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-indigo);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-body {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* =========================================================
+       ANIMATED STARFIELD & RETRO PERSPECTIVE GRID FLOOR
+       ========================================================= */
+    .arcade-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #261b59 0%, #161032 55%, #0e0922 100%);
+    }
+
+    #starfield-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Faint Retro Horizon Glow + Animated Perspective Grid Floor */
+    .retro-grid-wrapper {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 40vh;
+      perspective: 420px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .retro-horizon-glow {
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      top: 0;
+      height: 90px;
+      background: radial-gradient(ellipse at center, rgba(255, 42, 133, 0.22) 0%, rgba(0, 229, 255, 0.1) 45%, transparent 75%);
+      filter: blur(8px);
+    }
+
+    .retro-grid-plane {
+      position: absolute;
+      left: -50%;
+      right: -50%;
+      top: 15%;
+      bottom: -40%;
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.18) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255, 42, 133, 0.2) 2px, transparent 2px);
+      background-size: 56px 56px;
+      transform: rotateX(68deg);
+      transform-origin: center top;
+      animation: gridScroll 3.8s linear infinite;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 35%, rgba(0, 0, 0, 1) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 35%, rgba(0, 0, 0, 1) 100%);
+    }
+
+    @keyframes gridScroll {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 0 56px;
+      }
+    }
+
+    /* =========================================================
+       CHUNKY COMIC / ARCADE BORDERS & HARD DROP SHADOWS
+       ========================================================= */
+    .arcade-box {
+      border: 3px solid var(--border-dark);
+      box-shadow: 5px 5px 0px var(--border-dark);
+    }
+
+    .arcade-box-lg {
+      border: 4px solid var(--border-dark);
+      box-shadow: 7px 7px 0px var(--border-dark);
+    }
+
+    .arcade-btn {
+      border: 3px solid var(--border-dark);
+      box-shadow: 5px 5px 0px var(--border-dark);
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.1s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .arcade-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px var(--border-dark);
+      filter: brightness(1.06);
+    }
+
+    .arcade-btn:active {
+      transform: translate(4px, 4px);
+      box-shadow: 1px 1px 0px var(--border-dark);
+    }
+
+    /* Bouncy Play Button */
+    .play-btn {
+      border: 3px solid var(--border-dark);
+      box-shadow: 5px 5px 0px var(--border-dark);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .play-btn:hover {
+      transform: translate(-2px, -3px) scale(1.02);
+      box-shadow: 7px 8px 0px var(--border-dark);
+    }
+
+    .play-btn:active {
+      transform: translate(4px, 4px) scale(0.98);
+      box-shadow: 1px 1px 0px var(--border-dark);
+    }
+
+    /* Arcade Game Card */
+    .game-card {
+      border: 3px solid var(--border-dark);
+      box-shadow: 6px 6px 0px var(--border-dark);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, opacity 0.22s ease;
+    }
+
+    .game-card:hover {
+      transform: translate(-3px, -5px);
+      box-shadow: 9px 11px 0px var(--border-dark);
+    }
+
+    /* Card Filtering Animation */
+    .card-enter {
+      animation: cardPopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes cardPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Blinking Insert Coin Badge */
+    @keyframes arcadeBlink {
+      0%, 49% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50%, 100% {
+        opacity: 0.35;
+        transform: scale(0.98);
+      }
+    }
+
+    .blink-coin {
+      animation: arcadeBlink 1.15s steps(2, start) infinite;
+    }
+
+    /* Floating Cartridge Animation inside Modal */
+    @keyframes floatCartridge {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-9px);
+      }
+    }
+
+    .float-cartridge {
+      animation: floatCartridge 2.2s ease-in-out infinite;
+    }
+
+    /* Subtle CRT Scanline Overlay (for Arcade Stage Screen) */
+    .crt-scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px,
+        rgba(0, 0, 0, 0.22) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* Arcade Marquee Striped Accent */
+    .marquee-stripes {
+      background: repeating-linear-gradient(
+        -45deg,
+        #FFD60A,
+        #FFD60A 12px,
+        #FF2A85 12px,
+        #FF2A85 24px,
+        #00E5FF 24px,
+        #00E5FF 36px,
+        #39FF14 36px,
+        #39FF14 48px
+      );
+    }
+
+    /* Text Hard Arcade Shadow */
+    .text-arcade-shadow {
+      text-shadow: 3px 3px 0px #090517;
+    }
+
+    .text-arcade-shadow-sm {
+      text-shadow: 2px 2px 0px #090517;
+    }
+
+    /* Crisp Pixel SVG Rendering */
+    .pixel-art {
+      shape-rendering: crispEdges;
+      image-rendering: pixelated;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #120c2b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FF2A85;
+      border: 2px solid #090517;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FFD60A;
+    }
+  </style>
+  <style id="arcade-spring-motion">
+    /* 1. Snappy Spring Buttons & Category Tabs */
+    button,
+    .tab-btn,
+    .play-btn,
+    [role="button"] {
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.2s ease !important;
+      will-change: transform;
+    }
+
+    button:hover,
+    .tab-btn:hover,
+    .play-btn:hover,
+    [role="button"]:hover {
+      transform: translateY(-2px) scale(1.03) !important;
+    }
+
+    button:active,
+    .tab-btn:active,
+    .play-btn:active,
+    [role="button"]:active {
+      transform: translate(2px, 2px) scale(0.95) !important;
+      transition-duration: 0.08s !important;
+    }
+
+    /* 2. Lightweight Arcade Card Bounce & Staggered Entrance */
+    .game-card {
+      will-change: transform;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease !important;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px) scale(1.015) !important;
+    }
+
+    /* 3. Seamless Arcade Screen Modal Pop */
+    @keyframes cartridgePop {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(14px);
+      }
+      75% {
+        opacity: 1;
+        transform: scale(1.015) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    #arcade-modal:not(.hidden) #arcade-cabinet-frame {
+      will-change: transform, opacity;
+      animation: cartridgePop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+    }
+  </style>
+  <style id="eye-comfort-palette">
+    /* =========================================================
+       EYE-COMFORT RETRO CONSOLE PALETTE OVERRIDE
+       ========================================================= */
+    :root {
+      --bg-indigo: #1B1D2A;
+      --bg-deep: #151722;
+      --border-dark: #3B3F5C;
+      --arcade-yellow: #F2B84B;
+      --arcade-pink: #E85D75;
+      --arcade-cyan: #4ECDC4;
+      --arcade-lime: #4ECDC4;
+      --arcade-purple: #9B8CE8;
+      --surface-card: #25283B;
+      --surface-light: #2E3249;
+    }
+
+    /* 1. Soft Twilight-Indigo & Warm Slate Surfaces */
+    html,
+    body {
+      background-color: #1B1D2A !important;
+      color: #F4F1EA !important;
+    }
+
+    .arcade-bg-layer {
+      background: radial-gradient(circle at 50% 15%, #282C42 0%, #1B1D2A 60%, #151722 100%) !important;
+    }
+
+    #starfield-canvas {
+      opacity: 0.62 !important;
+    }
+
+    .retro-horizon-glow {
+      background: radial-gradient(ellipse at center, rgba(232, 93, 117, 0.14) 0%, rgba(78, 205, 196, 0.08) 45%, transparent 75%) !important;
+    }
+
+    .retro-grid-plane {
+      background-image:
+        linear-gradient(to right, rgba(78, 205, 196, 0.14) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(155, 140, 232, 0.14) 2px, transparent 2px) !important;
+    }
+
+    header {
+      background-color: rgba(33, 36, 54, 0.96) !important;
+      border-bottom-color: #3B3F5C !important;
+      box-shadow: 0 4px 0 #12131C !important;
+    }
+
+    footer {
+      background-color: #171925 !important;
+      border-top-color: #3B3F5C !important;
+    }
+
+    .marquee-stripes {
+      background: repeating-linear-gradient(
+        -45deg,
+        #F2B84B,
+        #F2B84B 12px,
+        #E85D75 12px,
+        #E85D75 24px,
+        #4ECDC4 24px,
+        #4ECDC4 36px,
+        #9B8CE8 36px,
+        #9B8CE8 48px
+      ) !important;
+      border-bottom-color: #12131C !important;
+    }
+
+    /* Warm Dark-Plum / Slate Card & Modal Surfaces */
+    .game-card,
+    #arcade-cabinet-frame,
+    #reset-modal > div,
+    section[aria-label="High Score Board"] > div {
+      background: #25283B !important;
+      border-color: #3B3F5C !important;
+      box-shadow: 0 4px 0 #12131C !important;
+    }
+
+    [class*="bg-[#1b1240]"],
+    [class*="bg-[#22194d]"],
+    [class*="bg-[#241a54]"],
+    [class*="bg-[#2a1f5c]"] {
+      background-color: #25283B !important;
+      border-color: #3B3F5C !important;
+    }
+
+    [class*="bg-[#161032]"],
+    [class*="bg-[#140e30]"],
+    [class*="bg-[#0e0a24]"],
+    [class*="bg-[#0c0820]"],
+    [class*="bg-[#0b071e]"] {
+      background-color: #1A1D2B !important;
+      border-color: #3B3F5C !important;
+    }
+
+    #arcade-stage {
+      background-color: #161824 !important;
+      border-color: #3B3F5C !important;
+      box-shadow: inset 0 0 24px rgba(18, 19, 28, 0.75) !important;
+    }
+
+    /* 2. Eye-Friendly Retro Console Accents (Replacing Harsh Neons) */
+    /* Primary PLAY buttons & Marigold Yellow Highlights */
+    .play-btn,
+    .filter-tab[class*="bg-[#FFD60A]"],
+    #coin-toast,
+    [class*="bg-[#FFD60A]"] {
+      background-color: #F2B84B !important;
+      color: #1B1D2A !important;
+      border-color: #12131C !important;
+      box-shadow: 0 4px 0 #12131C !important;
+    }
+
+    [class*="text-[#FFD60A]"] {
+      color: #F2B84B !important;
+    }
+
+    /* Soft Coral-Red for Secondary Arcade Buttons, Headers & Hearts */
+    #insert-coin-btn,
+    #exit-lobby-btn,
+    #confirm-reset-btn,
+    section[aria-label="High Score Board"] > div > div:first-child,
+    [class*="bg-[#FF2A85]"] {
+      background-color: #E85D75 !important;
+      color: #F4F1EA !important;
+      border-color: #12131C !important;
+    }
+
+    #brick-lives-val,
+    #galaxy-hearts-val,
+    [class*="text-[#FF2A85]"] {
+      color: #E85D75 !important;
+    }
+
+    /* Muted Mint-Teal & Soft Lavender for Badges, Scores & Category Accents */
+    #sound-toggle-btn[aria-pressed="true"],
+    [class*="bg-[#39FF14]"] {
+      background-color: #4ECDC4 !important;
+      color: #1B1D2A !important;
+      border-color: #12131C !important;
+    }
+
+    [class*="bg-[#00E5FF]"] {
+      background-color: #9B8CE8 !important;
+      color: #1B1D2A !important;
+      border-color: #12131C !important;
+    }
+
+    [class*="bg-[#9B5DE5]"] {
+      background-color: #9B8CE8 !important;
+      color: #1B1D2A !important;
+      border-color: #12131C !important;
+    }
+
+    [class*="text-[#39FF14]"],
+    [class*="text-[#00E5FF]"] {
+      color: #4ECDC4 !important;
+    }
+
+    .game-card [class*="border-[#FFD60A]"] {
+      border-color: #F2B84B !important;
+      background-color: rgba(27, 29, 42, 0.92) !important;
+    }
+
+    /* Game Canvas Wrappers: Replace Harsh Neon Outlines with Clean Retro Borders */
+    #snake-canvas-wrap,
+    #rocket-canvas-wrap,
+    #brick-canvas-wrap,
+    #candy-canvas-wrap,
+    #galaxy-canvas-wrap {
+      border-color: #3B3F5C !important;
+      box-shadow: 0 4px 0 #12131C !important;
+    }
+
+    /* Crisp Solid Drop-Shadows & Zero Blurring Text-Shadow */
+    .arcade-box,
+    .arcade-box-lg,
+    .arcade-btn {
+      border-color: #3B3F5C !important;
+      box-shadow: 0 4px 0 #12131C !important;
+    }
+
+    .arcade-btn:hover,
+    .play-btn:hover {
+      box-shadow: 0 6px 0 #12131C !important;
+    }
+
+    .arcade-btn:active,
+    .play-btn:active {
+      box-shadow: 0 1px 0 #12131C !important;
+    }
+
+    .text-arcade-shadow,
+    .text-arcade-shadow-sm,
+    h1,
+    h2,
+    h3,
+    button,
+    span {
+      text-shadow: none !important;
+    }
+
+    /* Warm, Subtle Scrollbar */
+    ::-webkit-scrollbar-track {
+      background: #181A27;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9B8CE8;
+      border: 2px solid #181A27;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F2B84B;
+    }
+  </style>
+  <style id="interactive-warm-glow">
+    /* =========================================================
+       SOFT INTERACTIVE WARM GLOW (HOVER & TOUCH/CLICK ONLY)
+       ========================================================= */
+
+    /* 1. Soft Interactive Card Rim Glow (Calm at rest, warm halo on hover/touch) */
+    .game-card,
+    #highscore-board-list > div {
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+    }
+
+    .game-card:hover,
+    .game-card:active,
+    #highscore-board-list > div:hover,
+    #highscore-board-list > div:active {
+      border-color: #F2B84B !important;
+      box-shadow: 0 10px 28px rgba(242, 184, 75, 0.22), 0 0 16px rgba(78, 205, 196, 0.16) !important;
+    }
+
+    /* 2. Tactile Button & Tab Press Glow */
+    button:hover,
+    .tab-btn:hover,
+    .filter-tab:hover,
+    .play-btn:hover,
+    [role="button"]:hover {
+      box-shadow: 0 6px 20px rgba(242, 184, 75, 0.32) !important;
+    }
+
+    button:active,
+    .tab-btn:active,
+    .filter-tab:active,
+    .play-btn:active,
+    [role="button"]:active {
+      box-shadow: 0 0 18px rgba(232, 93, 117, 0.45) !important;
+      transform: scale(0.95) !important;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col selection:bg-[#FFD60A] selection:text-[#090517]">
+
+  <!-- =========================================================
+       BACKGROUND LAYER: TWINKLING PIXEL STARS + RETRO GRID FLOOR
+       ========================================================= -->
+  <div class="arcade-bg-layer" aria-hidden="true">
+    <canvas id="starfield-canvas"></canvas>
+    <div class="retro-grid-wrapper">
+      <div class="retro-horizon-glow"></div>
+      <div class="retro-grid-plane"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SECTION 1: TOP ARCADE MARQUEE BAR
+       ========================================================= -->
+  <header class="sticky top-0 z-30 w-full bg-[#1e1545]/95 backdrop-blur-sm border-b-4 border-[#090517] shadow-[0_5px_0_#090517]">
+    <!-- Colorful top racing stripe -->
+    <div class="marquee-stripes h-2 w-full border-b-2 border-[#090517]"></div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Brand -->
+      <div class="flex items-center gap-3">
+        <!-- Custom Pixel Joystick / Coin-Op Emblem -->
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#FFD60A] arcade-box flex items-center justify-center shrink-0">
+          <svg class="w-8 h-8 pixel-art" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Joystick Ball -->
+            <rect x="6" y="1" width="4" height="4" fill="#FF2A85"/>
+            <rect x="7" y="2" width="1" height="1" fill="#FFFFFF"/>
+            <!-- Stick -->
+            <rect x="7" y="5" width="2" height="5" fill="#090517"/>
+            <!-- Base -->
+            <rect x="2" y="10" width="12" height="4" fill="#00E5FF"/>
+            <rect x="2" y="10" width="12" height="1" fill="#FFFFFF" fill-opacity="0.5"/>
+            <rect x="1" y="11" width="1" height="3" fill="#090517"/>
+            <rect x="14" y="11" width="1" height="3" fill="#090517"/>
+            <rect x="2" y="14" width="12" height="1" fill="#090517"/>
+            <!-- Arcade Buttons on Base -->
+            <rect x="10" y="11" width="2" height="2" fill="#39FF14"/>
+            <rect x="4" y="11" width="2" height="2" fill="#FF2A85"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-pixel text-sm sm:text-lg md:text-xl tracking-wide leading-tight text-[#FFD60A] text-arcade-shadow">
+            PIXEL PLAY <span class="text-[#00E5FF]">ARCADE</span>
+          </h1>
+          <p class="text-xs sm:text-sm font-semibold text-[#c9c0ff] leading-tight mt-0.5">
+            5-in-1 Retro Coin-Op Game Hub
+          </p>
+        </div>
+      </div>
+
+      <!-- Center: Blinking Free Play · Insert Coin Badge -->
+      <button
+        id="insert-coin-btn"
+        type="button"
+        title="Click to drop a virtual coin!"
+        class="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#FF2A85] text-white arcade-btn"
+      >
+        <span class="inline-block w-3 h-3 rounded-full bg-[#FFD60A] border-2 border-[#090517] shrink-0"></span>
+        <span class="font-pixel text-[10px] sm:text-xs tracking-wider blink-coin text-arcade-shadow-sm">
+          FREE PLAY · INSERT COIN
+        </span>
+        <span class="inline-block w-3 h-3 rounded-full bg-[#39FF14] border-2 border-[#090517] shrink-0"></span>
+      </button>
+
+      <!-- Right: Total Score Counter + Sound Toggle -->
+      <div class="order-2 lg:order-3 flex items-center gap-2.5 sm:gap-3 ml-auto lg:ml-0">
+        <!-- Total Score Counter -->
+        <div class="px-3 sm:px-4 py-2 rounded-xl bg-[#0e0a24] border-[3px] border-[#090517] shadow-[4px_4px_0_#090517] flex items-center gap-2">
+          <svg class="w-5 h-5 shrink-0 pixel-art" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="5" y="1" width="6" height="2" fill="#FFD60A"/>
+            <rect x="3" y="3" width="10" height="4" fill="#FFD60A"/>
+            <rect x="5" y="7" width="6" height="3" fill="#FFD60A"/>
+            <rect x="7" y="10" width="2" height="3" fill="#FF7B00"/>
+            <rect x="4" y="13" width="8" height="2" fill="#FFD60A"/>
+            <rect x="1" y="3" width="2" height="3" fill="#FF7B00"/>
+            <rect x="13" y="3" width="2" height="3" fill="#FF7B00"/>
+          </svg>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 leading-none">
+            <span class="font-pixel text-[9px] sm:text-[10px] text-[#00E5FF]">TOTAL SCORE:</span>
+            <span id="total-score-display" class="font-pixel text-xs sm:text-sm text-[#39FF14] mt-1 sm:mt-0">0</span>
+          </div>
+        </div>
+
+        <!-- Sound Mute / Unmute Button -->
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          aria-label="Toggle 8-bit sound effects"
+          aria-pressed="true"
+          class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-[#39FF14] text-[#090517] arcade-btn flex items-center gap-1.5 font-pixel text-[10px]"
+        >
+          <!-- Sound ON Icon -->
+          <svg id="sound-icon-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M19 5a9.5 9.5 0 0 1 0 14"></path>
+          </svg>
+          <!-- Sound OFF Icon -->
+          <svg id="sound-icon-off" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+          <span id="sound-label" class="hidden sm:inline">SFX ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Coin Toast Notification -->
+  <div
+    id="coin-toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200 px-4 py-3 rounded-xl bg-[#FFD60A] text-[#090517] arcade-box font-pixel text-[10px] sm:text-xs flex items-center gap-2"
+  >
+    <span>🪙</span>
+    <span id="coin-toast-text">COIN INSERTED! +1 CREDIT</span>
+  </div>
+
+  <!-- =========================================================
+       MAIN ARCADE LOBBY CONTENT
+       ========================================================= -->
+  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-7 pb-16">
+
+    <!-- Lobby Welcome Hero Banner + Category Filter Tabs -->
+    <section class="mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00E5FF] text-[#090517] border-2 border-[#090517] shadow-[3px_3px_0_#090517] font-pixel text-[9px] mb-3">
+          <span>★</span>
+          <span>CHOOSE YOUR CABINET</span>
+          <span>★</span>
+        </div>
+        <h2 class="font-pixel text-xl sm:text-2xl md:text-3xl text-white text-arcade-shadow leading-snug">
+          ARCADE <span class="text-[#FF2A85]">LOBBY</span>
+        </h2>
+        <p class="text-base sm:text-lg text-[#d8d0ff] font-medium mt-1.5 max-w-2xl">
+          Pick a bright 80s/90s cabinet below, beat your high score, and climb the Hall of Fame. Works on desktop keyboards and mobile touchscreens!
+        </p>
+      </div>
+
+      <!-- SECTION 2: CATEGORY FILTER TABS -->
+      <nav aria-label="Game categories" class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-tab arcade-btn px-4 py-2.5 rounded-xl font-pixel text-[10px] sm:text-xs bg-[#FFD60A] text-[#090517]"
+        >
+          ALL GAMES <span class="ml-1 opacity-80">(5)</span>
+        </button>
+        <button
+          type="button"
+          data-filter="action"
+          class="filter-tab arcade-btn px-4 py-2.5 rounded-xl font-pixel text-[10px] sm:text-xs bg-[#2a1f5c] text-white"
+        >
+          ACTION <span class="ml-1 opacity-80">(3)</span>
+        </button>
+        <button
+          type="button"
+          data-filter="puzzle-reflex"
+          class="filter-tab arcade-btn px-4 py-2.5 rounded-xl font-pixel text-[10px] sm:text-xs bg-[#2a1f5c] text-white"
+        >
+          PUZZLE &amp; REFLEX <span class="ml-1 opacity-80">(2)</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: 5 COLORFUL ARCADE GAME CARDS
+         ========================================================= -->
+    <section aria-label="Arcade Games">
+      <div id="games-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        <!-- Cards are rendered cleanly by JavaScript with custom inline SVG pixel-art covers -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: HIGH-SCORE BOARD (HALL OF FAME)
+         ========================================================= -->
+    <section aria-label="High Score Board" class="mt-14">
+      <div class="rounded-2xl bg-[#22194d] arcade-box-lg overflow-hidden">
+        <!-- Board Header -->
+        <div class="bg-[#FF2A85] border-b-4 border-[#090517] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#FFD60A] border-[3px] border-[#090517] shadow-[3px_3px_0_#090
