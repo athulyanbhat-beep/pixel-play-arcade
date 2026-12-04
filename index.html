@@ -6631,17 +6631,15 @@
     })();
   </script>
 </body>
-  <style id="lock-game-scroll">
-  /* Freeze the lobby page behind the popup whenever #arcadeModal is open */
-  body:has(#arcadeModal:not(.hidden)) {
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
-    touch-action: none !important;
-    position: fixed !important;
-    width: 100% !important;
+  <script id="lock-game-scroll-js">
+  const modal = document.getElementById('arcadeModal');
+  if (modal) {
+    modal.addEventListener('touchmove', function(e) {
+      if (!e.target.closest('button')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
   }
-  #arcadeModal, #arcadeModal canvas {
-    touch-action: none !important;
-  }
-</style>
+</script>
 </html>
+
