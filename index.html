@@ -6631,4 +6631,17 @@
     })();
   </script>
 </body>
+  <style id="lock-game-scroll">
+  /* Freeze the lobby page behind the popup whenever #arcadeModal is open */
+  body:has(#arcadeModal:not(.hidden)) {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+    position: fixed !important;
+    width: 100% !important;
+  }
+  #arcadeModal, #arcadeModal canvas {
+    touch-action: none !important;
+  }
+</style>
 </html>
